@@ -7,6 +7,5 @@ const nativeConfig: CapacitorConfig = {
   webDir: 'dist-native',
   server: { androidScheme: 'https', cleartext: false },
   android: { allowMixedContent: false, webContentsDebuggingEnabled: false },
-  ios: { contentInset: 'automatic', preferredContentMode: 'mobile' },
 };
 export default nativeConfig;

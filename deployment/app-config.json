@@ -1,6 +1,7 @@
 {
-  "publicUrl": "https://rosalie-planner-financas-emyly.moltencypress4.chatgpt.site",
+  "distribution": "android-apk-only",
+  "androidOrigin": "https://localhost",
   "appId": "br.com.emylygaby.rosalie",
   "appName": "Rosalie",
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

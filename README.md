@@ -1,8 +1,8 @@
 # Rosalie · Planner & Finanças
 
-Rosalie é um projeto acadêmico de aplicação web para organizar a rotina e planejar as finanças pessoais em um só lugar. A interface é em português e se adapta ao computador e ao celular.
+Rosalie é um projeto acadêmico para organizar a rotina e planejar as finanças pessoais em um só lugar. A distribuição atual é por **APK para Android 10 ou superior**, com interface em português.
 
-O projeto possui execução local e preparação de versões web, Windows, Android e iPhone. A liberação em produção depende da configuração e validação dos serviços.
+Não há publicação do aplicativo como site. O navegador é usado apenas no desenvolvimento local. A conta, os registros financeiros e as fotos usam Supabase; o cofre opcional do ciclo fica no dispositivo.
 
 ## Funcionalidades
 
@@ -17,7 +17,7 @@ O projeto possui execução local e preparação de versões web, Windows, Andro
 
 ## Tecnologias
 
-React, TypeScript, Vite, Tailwind CSS, Recharts e Lucide. O projeto também possui integração opcional com Supabase para autenticação e armazenamento.
+React, TypeScript, Vite, Tailwind CSS, Recharts, Lucide, Capacitor 8 e Supabase.
 
 ## Como rodar localmente
 
@@ -47,14 +47,16 @@ npm.cmd run dev
 
 ```bash
 npm test          # Executa os testes automatizados
-npm run build    # Gera a versão de produção local
-npm run preview  # Abre a versão gerada pelo build
+npm run build:native  # Prepara a interface interna do APK; exige Supabase
+npm run check:preview # Confere que o build de produção bloqueia o navegador
 ```
 
 Para executar os testes de navegação, tenha o Google Chrome instalado e rode `npm run test:e2e`. A configuração atual desses testes usa comandos do Windows.
 
-## Aplicativos e produção
+## APK Android
 
-Os projetos nativos ficam em `desktop/`, `android/` e `ios/`. Os instaladores gerados ficam em `releases/`, fora do Git.
+O projeto Android fica em `android/`. Com JDK 21 e Android SDK 36 configurados, use `npm run android:build` para gerar o APK de testes em `releases/android/`. O comando reconstrói a interface e sincroniza o Capacitor antes da compilação.
 
-O passo a passo de hospedagem, Supabase, e-mail, geração dos instaladores e assinatura está em [docs/PRODUCAO.txt](docs/PRODUCAO.txt). Para iPhone, a geração do aplicativo assinado exige Xcode em um Mac e configuração da conta Apple.
+Para distribuir, configure sua keystore e use `npm run android:release`. Cadastro e recuperação usam códigos digitados no próprio app; os modelos de e-mail precisam ser configurados no Supabase.
+
+O passo a passo está em [docs/PRODUCAO.txt](docs/PRODUCAO.txt), e as mudanças em [docs/ENTREGA-1.4.txt](docs/ENTREGA-1.4.txt). Os diretórios `desktop/` e `ios/` pertencem à preparação anterior e não integram a entrega atual. APK não instala no iPhone ou no Windows.

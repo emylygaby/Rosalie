@@ -17,13 +17,18 @@ describe('aplicativos e produção',()=>{
     vi.stubEnv('VITE_APP_ENV','production');vi.stubEnv('VITE_ENABLE_DEMO','');
     const config=await import('../src/runtime');expect(config.productionMode).toBe(true);expect(config.demoEnabled).toBe(false);
   });
-  it('callbacks de aplicativos usam HTTPS público, sem app:// nem localhost',async()=>{
-    vi.stubEnv('VITE_APP_ENV','production');vi.stubEnv('VITE_PUBLIC_APP_URL','https://rosalie.example');
-    const config=await import('../src/runtime');expect(config.authRedirect('/redefinir-senha')).toBe('https://rosalie.example/redefinir-senha');expect(config.authRedirect('/login')).toBe('https://rosalie.example/login');
+  it('a interface de produção aceita Android e bloqueia navegador, desktop e iOS',async()=>{
+    vi.stubEnv('VITE_APP_ENV','production');vi.stubEnv('VITE_RUNTIME_TARGET','android');
+    const config=await import('../src/runtime');expect(config.appRuntimeAllowed('android')).toBe(true);
+    for(const platform of ['web','ios','electron',''])expect(config.appRuntimeAllowed(platform)).toBe(false);
   });
-  it('desenvolvimento preserva a demonstração e os callbacks locais',async()=>{
+  it('desenvolvimento permite conferir a interface localmente no navegador',async()=>{
     vi.stubEnv('VITE_APP_ENV','development');vi.stubEnv('VITE_ENABLE_DEMO','');vi.stubGlobal('window',{location:{origin:'http://127.0.0.1:5173'}});
-    const config=await import('../src/runtime');expect(config.demoEnabled).toBe(true);expect(config.authRedirect('/login')).toBe('http://127.0.0.1:5173/login');
+    const config=await import('../src/runtime');expect(config.demoEnabled).toBe(true);expect(config.appRuntimeAllowed('web')).toBe(true);
+  });
+  it('produção ignora tentativa de habilitar demonstração por variável',async()=>{
+    vi.stubEnv('VITE_APP_ENV','production');vi.stubEnv('VITE_ENABLE_DEMO','true');
+    const config=await import('../src/runtime');expect(config.demoEnabled).toBe(false);
   });
   it('mobile usa arquivos locais e bloqueia backup Android e tráfego HTTP',()=>{
     const config=readFileSync('capacitor.config.ts','utf8');expect(config).not.toContain('server: { url:');expect(config).toContain("webDir: 'dist-native'");

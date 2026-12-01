@@ -1,7 +1,7 @@
 import { normalizeData, type AppData } from './domain';
 
 export const AUTH_STORAGE_KEY = 'rosalie.auth.v2';
-export const POLICY_VERSION = '2026-12-01.3';
+export const POLICY_VERSION = '2026-12-01.4';
 export const SIGNED_IMAGE_SECONDS = 60;
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 export function assertNoPrivateFrontendEnv(env: Record<string, string>) {

@@ -1,0 +1,34 @@
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { unzipSync, strFromU8 } from 'fflate';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import config from '../deployment/app-config.json' with { type: 'json' };
+
+const file = process.argv[2] || `releases/android/Rosalie-${config.version}-homologacao.apk`;
+const bytes = readFileSync(file), sha256 = createHash('sha256').update(bytes).digest('hex');
+assert.equal(readFileSync(file + '.sha256', 'utf8').split(/\s/)[0], sha256, 'SHA-256 divergente');
+const entries = unzipSync(bytes, { filter: ({ name }) => name === 'assets/capacitor.config.json' || (name.startsWith('assets/public/') && /\.(js|html)$/.test(name)) });
+const native = JSON.parse(strFromU8(entries['assets/capacitor.config.json']));
+assert.equal(native.appId, config.appId); assert.equal(native.server.androidScheme, 'https');
+assert.equal(native.server.url, undefined); assert.equal(native.server.cleartext, false);
+const html = strFromU8(entries['assets/public/index.html']);
+assert.match(html, /http-equiv="Content-Security-Policy"/);
+assert(!Object.keys(entries).some(name => /(?:^|\/)\.env(?:\.|$)/.test(name)));
+assert(!Object.values(entries).some(data => /sb_secret_[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(strFromU8(data))));
+const paths = existsSync('.npm-cache/native-toolchain/paths.json') ? JSON.parse(readFileSync('.npm-cache/native-toolchain/paths.json', 'utf8')) : {};
+const sdk = process.env.ANDROID_HOME || paths.sdk, javaHome = process.env.JAVA_HOME || paths.javaHome;
+if (!sdk || !javaHome) throw new Error('Configure ANDROID_HOME e JAVA_HOME para conferir o manifesto e a assinatura.');
+const buildTools = path.join(sdk, 'build-tools', '36.0.0');
+// aapt no Windows não lida bem com o caminho absoluto de um perfil com acentos.
+const badging = execFileSync(path.join(buildTools, process.platform === 'win32' ? 'aapt.exe' : 'aapt'), ['dump', 'badging', path.relative(process.cwd(), path.resolve(file))], { encoding: 'utf8', windowsHide: true });
+assert.match(badging, new RegExp(`name='${config.appId.replaceAll('.', '\\.')}[' ]`));
+assert.match(badging, new RegExp(`versionName='${config.version.replaceAll('.', '\\.')}[' ]`));
+assert.match(badging, /sdkVersion:'29'/); assert.match(badging, /targetSdkVersion:'36'/);
+const verified = execFileSync(path.join(javaHome, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'), ['-jar', path.join(buildTools, 'lib', 'apksigner.jar'), 'verify', '--print-certs', path.resolve(file)], { encoding: 'utf8', windowsHide: true });
+const debugCertificate = /CN=Android Debug/.test(verified);
+if (!file.includes('-homologacao')) assert.equal(debugCertificate, false, 'APK público não pode usar chave debug.');
+const report = { file: path.basename(file), version: config.version, sha256, signatureVerified: true, debugCertificate, minAndroid: 10, targetSdk: 36, bundledInterface: true, cspPresent: true, checkedAt: new Date().toISOString() };
+writeFileSync(path.join(path.dirname(file), 'apk-check.json'), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report));

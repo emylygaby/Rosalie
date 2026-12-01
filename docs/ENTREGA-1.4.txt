@@ -1,0 +1,102 @@
+ROSALIE 1.4.0 — ENTREGA EXCLUSIVA POR APK
+Data: 01/12/2026
+
+ALTERAÇÕES FEITAS
+
+1. Escopo: a distribuição atual passou a ser somente Android por APK. Não há
+   entrega de site, EXE ou IPA. As fontes antigas desktop/ios continuam no
+   histórico do projeto e não são usadas pela compilação atual.
+
+2. Publicação web: removidos o manifesto local da hospedagem reservada e a
+   regra pública de rotas SPA. Não foi publicado site. A configuração deixou
+   de depender de publicUrl/VITE_PUBLIC_APP_URL. O build recusa alvos web,
+   desktop e iOS; os comandos atuais produzem arquivos internos para Android.
+
+3. Runtime: o build de produção permite a interface somente no runtime Android.
+   Fora dele, exibe uma mensagem sem montar o store, o login ou o cliente Auth.
+   A demonstração permanece no desenvolvimento local e fica sempre desligada
+   em produção, mesmo se VITE_ENABLE_DEMO for definido como true.
+   Esse bloqueio evita publicação acidental: não é autenticação do dispositivo.
+   As APIs continuam protegidas por Auth/RLS; chave pública e CORS não provam
+   que um pedido veio de um APK oficial. Código público pode ser modificado.
+
+4. Cadastro: removido emailRedirectTo para site. Após o cadastro sem sessão,
+   a tela pede o código recebido no e-mail. A verificação usa verifyOtp do
+   Supabase com tipo email e abre a conta somente após confirmação válida.
+   Foram adicionados acesso à confirmação pelo login e reenvio do código.
+
+5. Recuperação: removida a dependência de link/site. A pessoa solicita um
+   código no próprio app e informa código, nova senha e confirmação. O SDK
+   usa um cliente isolado, sem persistência ou renovação de tokens. A sessão
+   temporária não monta o store financeiro. Ao concluir, solicita revogação
+   das sessões e volta ao login; falhas de revogação são informadas.
+   Código inválido não altera senha nem libera registros. Senhas e códigos
+   não são colocados em URL; tokens de recuperação não ficam no armazenamento.
+
+6. Auth por URL: o cliente principal deixou de detectar sessões em URLs.
+   A rota interna redefinir-senha agora abre a recuperação por código. Não
+   há dependência de navegador externo, deep link ou domínio próprio.
+
+7. E-mails: dois modelos HTML sem rastreadores/imagens remotas, com {{ .Token }}:
+   supabase/templates/confirm-signup.html e reset-password.html. Eles devem
+   ser salvos manualmente no painel. Não foram enviados e-mails reais nesta
+   validação nem alteradas credenciais/configurações administrativas remotas.
+
+8. Backend: o endereço informado corresponde à URL pública já configurada
+   localmente. O projeto reativado respondeu às verificações somente de
+   leitura. Auth permite cadastro público e exige confirmação de e-mail;
+   consultas anônimas a profiles e rosalie_load foram negadas (HTTP 401).
+   A função delete-account retornou 404 e ainda precisa ser implantada.
+   Os resultados sanitizados ficam em releases/android/backend-check.json.
+   Não foram lidos dados pessoais nem feitas alterações no banco.
+
+9. CORS: o check de exclusão usa apenas https://localhost, origem da WebView
+   Android, e também verifica recusa de outra origem. APP_ORIGINS deve ser
+   configurado com essa origem antes da implantação da função. O handler
+   continua validando JWT no Auth e exigindo senha confirmada recentemente.
+
+10. Build: Capacitor iOS saiu das dependências ativas. Scripts de sync usam
+    somente Android. android:build/android:release sempre recompilam a
+    interface e sincronizam o projeto antes do Gradle. O antigo atalho de
+    homologação também ficou restrito ao Android. A saída inclui SHA-256
+    e build-info.json. A versão passou a 1.4.0 e versionCode Android a 2.
+
+11. Segurança e privacidade: mantidos bloqueio de HTTP, backup Android
+    desativado, buckets privados, cofre local criptografado e bloqueio ao ir
+    para segundo plano. O aviso de privacidade foi atualizado para o contexto
+    Android, versão 2026-12-01.4, preservando consentimentos antigos do cofre.
+    A versão exibida em Configurações agora vem da configuração do aplicativo.
+
+12. Documentação: README segue básico, orienta APK e desenvolvimento local.
+    PRODUCAO.txt foi refeito para a decisão atual e contém os modelos de
+    e-mail, SMTP, comandos exatos da função, assinatura, instalação e testes.
+    As instruções de produção da entrega 1.3 são históricas e foram substituídas.
+
+VALIDAÇÃO
+
+- 53 testes unitários/integração passaram; TypeScript da função Edge sem erros.
+- 21 testes de navegação passaram, com novos cenários de OTP simulados,
+  incluindo código recusado e recuperação sem leitura de dados financeiros.
+- Compilação do APK com Gradle e assinatura debug de homologação.
+- Assinatura e SHA-256 conferidos no APK final; identificador, versão,
+  Android mínimo/alvo e CSP também foram verificados no arquivo compilado.
+  Resultado em releases/android/apk-check.json.
+- Build servido apenas localmente para testar bloqueio do navegador em /,
+  /login, /privacidade e /redefinir-senha. Nenhuma dessas rotas inicializou
+  Auth ou fez chamadas ao Supabase. Resultado em browser-check.json.
+- Consultas de backend somente de leitura descritas acima.
+
+PENDÊNCIAS REAIS
+
+- Salvar os dois modelos no painel e homologar recebimento dos e-mails.
+- Configurar SMTP para cadastros públicos, limites de envio/tentativas e
+  prazo dos códigos. A API pública não revela todas essas configurações.
+- Implantar delete-account e testar exclusão com conta descartável e imagens.
+- Testar em Android físico; o teste de navegador não substitui o aparelho.
+- Criar sua keystore, assinar o release e guardar a chave para atualizações.
+- Validar isolamento entre duas contas reais e definir região, logs/backups
+  e demais decisões operacionais de privacidade antes do uso com dados reais.
+
+O APK atual é para homologação, sem promessa de produção integralmente pronta.
+O projeto público usa somente URL/chave publicável; chaves administrativas e
+assinaturas privadas não foram adicionadas ao frontend ou ao Git.

@@ -7,7 +7,12 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VIT
 validatePublicBackend(url || '', key || '');
 // Tokens da versão anterior não são migrados para uma sessão persistente.
 if (url) localStorage.removeItem(`sb-${new URL(url).hostname.split('.')[0]}-auth-token`);
-export const supabase = url && key ? createClient(url, key, { auth: { storage: sessionStorage, storageKey: AUTH_STORAGE_KEY } }) : null;
+export const supabase = url && key ? createClient(url, key, { auth: { storage: sessionStorage, storageKey: AUTH_STORAGE_KEY, detectSessionInUrl: false } }) : null;
+export function createRecoveryClient() {
+  if (!url || !key) throw new Error('O acesso por conta está indisponível. Tente novamente mais tarde.');
+  // O código de recuperação nunca abre uma sessão no store financeiro.
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'rosalie-recovery-transient' } });
+}
 export async function revokeSession(accessToken: string) {
   // Captura o token em memória antes de apagar a sessão local. Nunca persistir/logar.
   const response = await fetch(`${new URL(url!).origin}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: key!, Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000) });

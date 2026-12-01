@@ -1,4 +1,6 @@
 ROSALIE 1.3.0 — ALTERAÇÕES E VALIDAÇÃO
+REGISTRO HISTÓRICO: substituído pela entrega 1.4.0 somente Android/APK.
+Para as instruções atuais, consulte PRODUCAO.txt e ENTREGA-1.4.txt.
 Data: 01/12/2026
 
 O QUE FOI PREPARADO

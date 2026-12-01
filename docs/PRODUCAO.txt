@@ -1,296 +1,237 @@
-ROSALIE — APLICATIVOS INSTALÁVEIS E PRODUÇÃO
-Versão 1.3.0 · preparação em 01/12/2026
+ROSALIE — DISTRIBUIÇÃO SOMENTE POR APK ANDROID
+Versão 1.4.0 · atualização em 01/12/2026
 Responsável: Emyly Gabryelle · emylygabryelle@gmail.com
 
-ESTADO DESTA ENTREGA
+DECISÃO ATUAL
 
-Windows: projeto Electron, instalador e executável portátil preparados.
-Android: projeto Capacitor e APK de homologação gerado, Android 10 ou superior.
-iPhone: projeto iOS gerado; compilação e assinatura dependem de Mac/Xcode e conta Apple.
-Web: build de produção preparado para hospedagem HTTPS.
+A entrega atual é somente Android 10 ou superior, por arquivo APK.
+Não será publicado site do Rosalie. APK não instala no iPhone ou no Windows.
+desktop/ e ios/ são fontes da preparação anterior, fora do fluxo atual.
+As instruções da versão 1.3 sobre hospedagem, EXE e IPA foram substituídas.
 
-A URL do Supabase encontrada no .env não resolveu no DNS durante a verificação.
-A responsável confirmou depois que o projeto está pausado e exibe Resume
-project. Reative e aguarde ficar Active. O motivo exato deve ser conferido no
-painel. Isso impede homologar autenticação, dados e exclusão até a restauração.
-As três migrações foram informadas como já aplicadas pela responsável.
+O APK contém a interface instalada. O Supabase continua online para Auth,
+banco, fotos privadas e função de exclusão; isso não hospeda as telas do app.
+Não é necessário comprar domínio ou contratar hospedagem de frontend para
+executar a interface. O envio público de e-mails exige configurar SMTP.
 
-O APK de homologação usa a chave de testes do Android. Os EXEs gerados nesta
-máquina não têm certificado público de assinatura de código. Não confundir
-essas compilações com uma versão assinada e homologada para distribuição ampla.
+Foi removida a identidade local de publicação do Site reservado anteriormente.
+Não foi publicado build web naquela hospedagem. Não use o endereço antigo em
+e-mails, redirects, APP_ORIGINS ou configurações da versão atual.
 
-1. CONFERIR O SUPABASE — VOCÊ
+O build de produção bloqueia a interface fora do runtime Android antes de
+inicializar o cliente Auth e o store. O navegador local de desenvolvimento
+continua disponível somente para programação e testes.
 
-1. Entre em https://supabase.com/dashboard e selecione o projeto Rosalie.
-2. Confirme que ele está ativo. Se estiver pausado, restaure pelo painel.
-3. Abra Connect ou Settings > Data API e copie a Project URL HTTPS.
-4. Em API Keys, copie a chave publicável, normalmente sb_publishable_...
-5. No computador, crie .env.production com os valores de
-   deployment/production.env.example, substituindo os exemplos.
-6. Não coloque service_role, chave secret, senha de banco, SMTP ou certificados
-   em VITE_*. Esses valores seriam incluídos nos aplicativos.
-7. Execute: npm.cmd run check:backend
+Isso não torna o backend uma rede privada nem prova que um cliente é um APK
+oficial. Chaves publicáveis podem ser extraídas e CORS não é autenticação.
+A proteção dos registros depende de Auth, RLS, RPCs e políticas de Storage.
+O código é público: alguém pode modificá-lo e hospedar uma cópia própria.
+Não existe garantia de impedir isso apenas com um bloqueio em JavaScript.
 
-O check é somente de leitura: testa bloqueio anônimo, configuração pública de
-Auth e preflight da função de exclusão. Não cria contas, envia e-mails ou lê
-registros pessoais. Ele não substitui testar duas contas reais descartáveis.
+1. SUPABASE — CONFERÊNCIA INICIAL
 
-SE O PROJETO GRATUITO ESTIVER PAUSADO:
-- Inatividade: selecione o projeto no painel e use Resume project/Restore
-  project. Espere a restauração concluir e execute check:backend novamente.
-  A documentação atual informa pausa por pouca atividade durante sete dias;
-  a reativação dentro do prazo disponível não exige assinar o plano Pro.
-- Cota excedida: abra Usage e Billing e identifique o recurso e o período.
-  Pausa por cota não é o mesmo problema que inatividade. Reduza o consumo
-  quando possível ou aguarde a renovação da cota conforme o aviso do painel.
-  Não apague dados de usuários para liberar espaço sem backup e critério.
-- Não crie novas contas/projetos para contornar restrições. Aumentar a carga
-  artificialmente também não oferece garantia de disponibilidade.
-- Não existe promessa de operação gratuita ilimitada: acompanhe as cotas e
-  mantenha exportação/backup protegido dos dados necessários.
+Projeto informado e reativado:
+  https://vzsthddfrlvpcogbdowh.supabase.co
+  Project ref: vzsthddfrlvpcogbdowh
 
-ALTERNATIVA GRATUITA A AVALIAR, SE A REATIVAÇÃO NÃO ATENDER:
-Neon oferece PostgreSQL em plano gratuito e retomada automática do compute
-após suspensão por inatividade. Também existem cotas de uso e armazenamento.
-No Rosalie a mudança exige adaptar autenticação, fotos privadas, funções de
-exclusão, RPCs e políticas ligadas a auth.uid(), além de migrar os dados.
-Não basta trocar a URL no .env. O plano gratuito do Appwrite também prevê
-pausa por inatividade; ele não elimina esse tipo de limitação.
-Nenhuma migração de provedor foi feita nesta entrega.
+A verificação com a chave pública já presente na máquina confirmou:
+- Auth responde e permite novos cadastros com confirmação de e-mail.
+- As duas consultas anônimas testadas foram negadas (HTTP 401).
+- delete-account ainda retornou HTTP 404: falta implantação nesse projeto.
 
-2. CONFIRMAR O BANCO E AS IMAGENS — VOCÊ
+Isso não confirma o estado de todas as políticas, o envio de e-mails ou o
+isolamento entre duas contas reais. Use contas descartáveis na homologação.
+As três migrações foram informadas como aplicadas. Não as reaplique cegamente.
+Confirme RLS nas tabelas, buckets avatars/wishlist privados e schema
+rosalie_private fora da lista de schemas expostos pela Data API.
 
-Como você já aplicou as migrações 001, 002 e 003, não as reaplique.
-Confirme que as 16 tabelas mantêm RLS e que avatars e wishlist são privados.
-Não adicione políticas públicas para resolver erros de permissão.
-rosalie_private não deve ser um schema exposto pela Data API.
+No computador de build, copie deployment/production.env.example para
+.env.production e preencha a URL acima e a chave publicável do projeto.
+Não coloque service_role, sb_secret, senha de banco, SMTP ou keystore em VITE_.
+A configuração válida existente em .env também é lida pelos scripts.
 
-3. CONFIGURAR E-MAILS E CADASTRO PÚBLICO — VOCÊ
+2. E-MAIL DE CONFIRMAÇÃO SEM SITE — VOCÊ
 
-1. Em Authentication, habilite o provedor Email e novos cadastros.
-2. Mantenha confirmação do e-mail ativada.
-3. Configure um servidor SMTP próprio em Authentication > Email/SMTP.
-   O serviço padrão do Supabase não deve ser usado como envio de produção.
-4. Use um provedor de e-mail transacional e configure as credenciais somente
-   no painel Supabase. Se o provedor exigir domínio, registre um sob seu
-   controle e adicione os registros SPF/DKIM indicados por ele.
-5. Configure limites de envio/tentativas e monitore abuso. Revise proteção de
-   senhas, alteração segura de senha e MFA para as contas administrativas.
-6. Se habilitar CAPTCHA no backend, implemente e homologue o desafio também
-   nas interfaces web e nativas antes de abrir cadastros; esta versão não
-   inclui o widget/token CAPTCHA no formulário.
+1. Abra o projeto no painel Supabase.
+2. Vá a Authentication > Email Templates (ou Emails > Templates).
+3. Abra Confirm signup/Confirm sign up.
+4. Use o assunto: Confirme seu e-mail no Rosalie
+5. Substitua o conteúdo pelo arquivo:
+     supabase/templates/confirm-signup.html
+6. Salve o modelo. Ele contém {{ .Token }} e não contém links de confirmação.
+7. Mantenha a opção Confirm email ativada no provedor Email.
 
-4. CONFIGURAR OS ENDEREÇOS DE AUTENTICAÇÃO — VOCÊ
+No app: Criar conta > informar nome, e-mail e senha > abrir o e-mail > voltar
+ao app > digitar o código > Confirmar e entrar. Existe também a opção
+Já tenho um código de confirmação, além do reenvio de confirmação.
 
-Origem reservada para a hospedagem (reserva não comprova publicação):
-https://rosalie-planner-financas-emyly.moltencypress4.chatgpt.site
+O aplicativo aceita códigos numéricos de 6 a 10 dígitos; use o comprimento
+configurado no Supabase. Não substitua {{ .Token }} por um código literal.
 
-Em Authentication > URL Configuration:
-- Site URL: a origem HTTPS acima, quando a publicação estiver confirmada.
-- Redirect URLs: inclua exatamente:
-  https://rosalie-planner-financas-emyly.moltencypress4.chatgpt.site/login
-  https://rosalie-planner-financas-emyly.moltencypress4.chatgpt.site/redefinir-senha
+3. RECUPERAÇÃO DE SENHA SEM SITE — VOCÊ
 
-Não use curingas amplos. Se trocar de domínio, atualize também
-deployment/app-config.json e VITE_PUBLIC_APP_URL, e reconstrua todos os apps.
+1. Na mesma área, abra Reset password.
+2. Use o assunto: Recupere seu acesso ao Rosalie
+3. Substitua o conteúdo pelo arquivo:
+     supabase/templates/reset-password.html
+4. Salve. Este modelo também usa {{ .Token }}, sem ConfirmationURL/RedirectTo.
+5. Em URL Configuration, remova os antigos redirects do site reservado.
+   Se o painel exigir Site URL, use https://localhost como base técnica do
+   contêiner Android. Ela não é um site público. Os dois fluxos atuais usam
+   códigos e não dependem de abrir esse endereço. Não inclua curingas amplos.
+6. Se também personalizar modelos de Magic link, mantenha-os por código;
+   o fluxo normal de login do Rosalie continua sendo e-mail e senha.
+7. Configure prazo curto para os códigos (por exemplo, 10 minutos), intervalo
+   entre envios e limites de tentativas no servidor. A UI não substitui isso.
 
-Os links de confirmação e recuperação dos aplicativos instalados abrem a versão
-web HTTPS. A pessoa confirma/redefine no navegador e depois volta ao aplicativo
-para entrar. Não há login automático por deep link nesta primeira versão.
+No app: Esqueceu sua senha? > e-mail > Enviar código > informar código,
+nova senha e confirmação > Salvar nova senha > entrar com a nova senha.
+Nenhum código/token é enviado em URL ou salvo pelo fluxo de recuperação.
+A sessão temporária fica em memória e não carrega os registros financeiros.
+O app solicita revogação das sessões após a alteração e informa se não
+conseguiu confirmar esse encerramento. A senha exige 15 a 128 caracteres.
+
+4. SMTP E CADASTRO PÚBLICO — VOCÊ
+
+Configure SMTP próprio em Authentication > Email/SMTP para envio a qualquer
+pessoa. O remetente padrão do Supabase não atende cadastro público de produção;
+ele tem restrições de destinatários e de envio. Não desative a confirmação
+para contornar isso. Provedores podem oferecer cotas gratuitas, mas domínio
+verificado, remetente, SPF/DKIM e limites dependem do provedor escolhido.
+Guarde a senha SMTP somente no painel, nunca no app/repositório/chat.
+
+Proteja o painel e seu e-mail com MFA. Defina rate limits para cadastro,
+verificação de códigos e recuperação. Se ativar CAPTCHA no Supabase, será
+necessário implementar e homologar o desafio também no APK antes da liberação;
+esta versão não implementa o widget/token CAPTCHA.
 
 5. IMPLANTAR A EXCLUSÃO DE CONTA — VOCÊ
 
-1. Instale/execute o Supabase CLI, entre com sua conta e selecione o projeto.
-   Não compartilhe tokens de acesso nem senhas no chat.
-2. Configure APP_ORIGINS como secret da função. O valor deve incluir somente
-   as origens realmente usadas, separadas por vírgula:
-   https://rosalie-planner-financas-emyly.moltencypress4.chatgpt.site,
-   https://localhost,capacitor://localhost,app://rosalie
-   Na configuração real, use uma linha contínua, sem espaços ou quebras.
-3. Implante a função com:
-   npx.cmd supabase functions deploy delete-account --project-ref SEU_PROJECT_REF
-4. O arquivo supabase/config.toml define verify_jwt=false no gateway porque
-   o próprio handler verifica o token com Auth.getUser antes de usar a chave
-   administrativa. Não remova essa verificação do handler.
-5. SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY são variáveis
-   do ambiente seguro da função no Supabase, nunca do frontend.
-6. Teste a exclusão com uma conta descartável e imagens nos dois buckets.
-   Confirme a remoção no banco/Auth/Storage e que outra conta permanece intacta.
+A função faz parte do backend do app, não é uma página web. Ainda não foi
+encontrada no servidor durante a conferência. No terminal do projeto:
 
-Para configurar as origens no terminal, use supabase secrets set APP_ORIGINS=...
-com seu project-ref. A lista de origens não é uma senha. As chaves administrativas
-continuam exclusivamente no ambiente da função.
+  npx.cmd supabase login
+  npx.cmd supabase secrets set APP_ORIGINS=https://localhost --project-ref vzsthddfrlvpcogbdowh
+  npx.cmd supabase functions deploy delete-account --project-ref vzsthddfrlvpcogbdowh --use-api
+  npm.cmd run check:backend
 
-6. HOSPEDAGEM WEB — PREPARAÇÃO E LIBERAÇÃO
+Faça o login do CLI com sua própria conta; não compartilhe token ou senha.
+--use-api permite implantar sem Docker. Se a versão instalada do CLI mudar
+os nomes de opções, confira functions deploy --help na documentação oficial.
+APP_ORIGINS deve ser somente https://localhost para o APK Android atual.
+Não acrescente a origem do site antigo. CORS não substitui a validação do JWT.
 
-A identidade do Site gerenciado está em .openai/hosting.json. Não crie outro Site
-para cada atualização. A publicação exige empacotar e enviar a mesma fonte/build.
+supabase/config.toml usa verify_jwt=false no gateway; o handler valida o token
+com Auth.getUser e exige senha confirmada recentemente antes de excluir.
+Não remova essa validação. Chaves administrativas ficam somente no ambiente
+seguro da função. Não habilite acesso anônimo nas tabelas para corrigir erros.
 
-Com a configuração pública correta, execute:
+O check é somente de leitura: consulta configurações públicas, faz consultas
+anônimas sem linhas e envia OPTIONS à função. Não cria contas nem envia e-mail.
+Resultado sanitizado: releases/android/backend-check.json. Qualquer pendência
+faz o comando terminar com falha. Excluir dados exige teste separado com uma
+conta descartável, imagens nos dois buckets e conferência de outra conta intacta.
+
+6. FERRAMENTAS PARA GERAR O APK — VOCÊ / MÁQUINA DE BUILD
+
+Instale Node.js 24, Git e Android Studio. No SDK Manager, instale Android SDK
+Platform 36 e Build Tools 35/36. Use JDK 21 e configure JAVA_HOME e ANDROID_HOME.
+O SDK costuma ficar em %LOCALAPPDATA%\Android\Sdk; confirme no Android Studio.
+Use uma pasta de projeto simples. A configuração atual permite o caminho com
+acentos desta máquina, mas essa opção do Gradle é experimental.
+
+Na pasta do projeto:
   npm.cmd ci
   npm.cmd test
   npm.cmd run check:edge
-  npm.cmd run build:production
+  npm.cmd run android:build
+  npm.cmd run check:apk
+  npm.cmd run check:preview
 
-O resultado fica em dist/. Esse build desativa a demonstração por omissão.
-_headers contém os cabeçalhos, e _redirects contém a regra SPA. Confirme no
-servidor publicado HTTPS, CSP, no-referrer, nosniff e as rotas de recuperação.
-Não usar npm run dev como servidor de produção.
+android:build prepara a interface, sincroniza Capacitor somente para Android e
+executa Gradle. Saída desta versão:
+  releases/android/Rosalie-1.4.0-homologacao.apk
+  releases/android/Rosalie-1.4.0-homologacao.apk.sha256
 
-Não abrir o ambiente para qualquer pessoa enquanto o Supabase não responder,
-os e-mails não chegarem e as funções/políticas não tiverem sido homologadas.
-O domínio reservado pode ser usado para configurar os redirects com antecedência.
+O APK de homologação usa a chave debug: teste com dados fictícios e não o
+distribua como versão final. Nesta máquina SDK/JDK foram preparados no cache
+isolado .npm-cache/native-toolchain, fora do Git e sem alterar o PATH global.
+check:apk confere o hash, a assinatura, o identificador, a versão, SDK mínimo
+e alvo, a CSP e a inclusão local da interface. Requer Build Tools 36.0.0.
 
-7. GERAR O APLICATIVO WINDOWS — VOCÊ / MÁQUINA DE BUILD
+Para abrir no Android Studio: npm.cmd run android:open
+Para preparar somente os arquivos internos: npm.cmd run build:native
+dist-native não deve ser enviado a uma hospedagem. O fluxo atual não gera dist
+para publicação, EXE, IPA ou ZIP iOS. O atalho antigo build-homologation também
+foi restringido ao Android.
 
-É necessário Node.js 24 e Windows para os comandos abaixo.
-  npm.cmd ci
-  npm.cmd --prefix desktop ci
-  npm.cmd run build:native
-  npm.cmd --prefix desktop run dist:win
+7. ASSINAR O APK PARA DISTRIBUIÇÃO — VOCÊ
 
-Saídas:
-  releases/windows/Rosalie-Setup-1.3.0-x64.exe
-  releases/windows/Rosalie-1.3.0-x64-portatil.exe
+1. Abra o projeto Android no Android Studio.
+2. Use Build > Generate Signed Bundle/APK > APK.
+3. Crie sua keystore e alias com senhas fortes. Guarde fora do repositório e
+   mantenha backup protegido: a mesma chave será necessária nas atualizações.
+4. Selecione release, gere e instale o APK assinado em um aparelho de teste.
+5. Pelo terminal, configure no ambiente seguro da máquina de build:
+   ROSALIE_ANDROID_STORE_FILE (caminho absoluto da keystore)
+   ROSALIE_ANDROID_STORE_PASSWORD
+   ROSALIE_ANDROID_KEY_ALIAS
+   ROSALIE_ANDROID_KEY_PASSWORD
+   Depois execute npm.cmd run android:release.
 
-O instalador é por usuário e permite escolher a pasta. A versão portátil também
-armazena os dados locais no perfil da aplicação; não é um cofre em pen drive.
-Os dados financeiros da conta vêm do Supabase; o cofre menstrual é local.
+Sem as quatro variáveis, o comando de release recusa gerar um APK público.
+Saída: releases/android/Rosalie-1.4.0.apk, com seu arquivo SHA-256.
+Não envie keystore/senhas no chat nem as coloque em .env com prefixo VITE_.
 
-Antes de distribuição ampla, obtenha/configure uma identidade de assinatura de
-código compatível com Windows e gere os arquivos assinados. Nenhum certificado
-foi comprado ou conta paga criada automaticamente. Sem assinatura, o Windows
-pode indicar editor desconhecido; não instrua usuários a desativar proteções.
-Para o caminho de assinatura por certificado, configure CSC_LINK para o arquivo
-do certificado e CSC_KEY_PASSWORD no ambiente seguro da máquina de build.
-O script exige assinatura quando CSC_LINK está definido e falha se ela falhar.
-Não salve o certificado ou a senha no repositório nem em variáveis VITE_.
-Não há atualizador automático nesta versão: distribua a nova versão validada.
+A chave de release difere da debug: para mudar da versão de testes para a
+primeira versão final, normalmente será preciso desinstalar o APK de testes.
+Isso remove dados locais, inclusive o cofre. Use dados fictícios e preserve
+exportações necessárias em local privado antes de desinstalar.
 
-8. GERAR O APLICATIVO ANDROID — VOCÊ / MÁQUINA DE BUILD
+8. INSTALAR, DISTRIBUIR E ATUALIZAR — VOCÊ
 
-1. Instale Android Studio com suporte ao SDK 36 e o JDK 21 correspondente.
-2. No SDK Manager, instale Android SDK Platform 36 e Build Tools 35/36.
-3. Configure JAVA_HOME para o JDK e ANDROID_HOME para a pasta do SDK.
-   Em uma instalação comum do Windows, o SDK fica em
-   %LOCALAPPDATA%\Android\Sdk. Confirme o caminho no Android Studio.
-4. No projeto:
-   npm.cmd ci
-   npm.cmd run build:native
-   npx.cmd cap sync android
-   npm.cmd run android:open
-5. Para testar, use aparelho Android atualizado ou emulador e gere um APK debug.
-   O comando npm.cmd run android:build gera o APK de homologação.
+Transfira o APK ao Android e autorize a origem confiável a instalar esse arquivo
+pelas configurações do sistema. Preserve o Play Protect; não peça para desativar
+proteções. Um endereço HTTPS para baixar o APK, se usado, é distribuição de
+arquivo; não significa oferecer o aplicativo pelo navegador.
 
-Nesta máquina foram preparadas ferramentas isoladas em .npm-cache/native-toolchain.
-Elas não são enviadas ao GitHub e não substituem o setup do seu outro computador.
+Confira a verificação de desenvolvedor no Android Developer Console antes de
+distribuir amplamente. Segundo as regras consultadas em 01/12/2026, a etapa
+brasileira de 30/09/2026 se aplica às lojas participantes; download direto de
+APK ainda não é incluído nessa fase. Prepare o registro para a expansão de
+2027. Isso é separado da assinatura técnica do APK.
 
-PARA O APK PÚBLICO ASSINADO:
-6. No Android Studio: Build > Generate Signed Bundle/APK > APK.
-7. Crie sua keystore e alias, usando senhas fortes. Guarde a keystore fora do
-   repositório e mantenha backup seguro: ela será necessária para atualizar o app.
-8. Escolha release, gere o APK assinado e teste em um aparelho.
-9. Se preferir terminal, configure localmente estas variáveis, sem VITE_:
-   ROSALIE_ANDROID_STORE_FILE, ROSALIE_ANDROID_STORE_PASSWORD,
-   ROSALIE_ANDROID_KEY_ALIAS e ROSALIE_ANDROID_KEY_PASSWORD.
-   Depois execute: npm.cmd run android:release
-10. Distribua o APK assinado por um endereço HTTPS sob seu controle. A pessoa
-    precisa autorizar aquela origem a instalar aplicativos no Android. Instale
-    somente arquivos oficiais e confira assinatura/hash da versão distribuída.
+Não há atualizador automático. Para atualizar, aumente versionCode no Gradle,
+atualize as versões em package.json e deployment/app-config.json, reconstrua e
+assine com a mesma chave. Trocar URL/chave pública do Supabase também exige
+reconstrução. Distribua somente o APK validado, com seu hash correspondente.
 
-A chave debug é diferente da sua futura chave de distribuição: normalmente
-será preciso desinstalar o APK de testes antes de instalar o primeiro release.
-A desinstalação remove dados locais, incluindo o cofre do ciclo. Use dados
-fictícios na homologação e preserve exportações necessárias em local privado.
+9. VALIDAÇÃO E OPERAÇÃO ANTES DE USO REAL — VOCÊ
 
-VERIFICAÇÃO DO DESENVOLVEDOR ANDROID:
-Consulte o Android Developer Console antes da distribuição pública. Segundo
-as regras consultadas em 01/12/2026, o início de fiscalização no Brasil em
-30/09/2026 se aplica às lojas participantes; o download direto de APK ainda
-não está incluído nessa fase. O Google recomenda preparar o registro para a
-expansão de 2027. Isso é separado da assinatura técnica do APK.
-Para distribuição ampla, registre sua identidade e o pacote quando aplicável.
-Para testes pequenos, confira a modalidade de distribuição limitada no painel.
-Nenhuma conta paga ou verificação de identidade foi iniciada automaticamente.
+- Teste em Android físico cadastro, código incorreto/correto/expirado, login,
+  recuperação, perfil/fotos, salvar dados, logout, retomada e exclusão completa.
+- Use duas contas descartáveis para testar isolamento dos registros/imagens.
+- Confirme SMTP, modelos de e-mail e a função de exclusão no ambiente real.
+- Documente região do banco, provedores, eventual transferência internacional,
+  retenção de logs/backups e um teste de restauração que preserve exclusões.
+- Mantenha painel, e-mail e máquina de build protegidos; acompanhe falhas e cotas.
 
-9. GERAR O APLICATIVO DO IPHONE — VOCÊ
+O cofre menstrual continua local, criptografado e separado por conta e aparelho.
+Perder a frase ou limpar/desinstalar o app pode impedir recuperar o histórico.
+Exportações são sem criptografia e usam cache privado temporário/compartilhamento
+do sistema. Tentamos apagar o cache após 5 minutos ou no próximo início.
+Arquivos salvos em outros apps não são removidos pelo Rosalie.
 
-O Windows não gera nem assina o aplicativo iOS com o Xcode. É necessário um Mac
-compatível com Xcode 26 ou superior para esta linha do Capacitor.
-O projeto usa iOS 15 ou superior. O ZIP fornecido é código-fonte, não um IPA.
+O banco gratuito pode voltar a pausar por pouca atividade. Use Resume project
+se aplicável e confira Usage/Billing se houver restrição por cota. A gratuidade
+não é promessa de disponibilidade permanente. Não foi migrado nenhum provedor.
 
-1. No Mac, instale Xcode pela Apple e abra-o para concluir o setup.
-2. Instale Node.js compatível e baixe a versão atualizada do projeto.
-3. Configure as mesmas variáveis públicas em .env.production.
-4. Execute npm ci, npm run build:native, npx cap sync ios e npx cap open ios.
-5. No Xcode, selecione o target App e abra Signing & Capabilities.
-6. Escolha sua Team e mantenha o Bundle Identifier br.com.emylygaby.rosalie
-   ou defina um identificador próprio antes de distribuir a primeira versão.
-7. Configure o certificado e o provisioning profile na sua conta Apple.
-8. Faça um teste em iPhone físico antes de gerar a distribuição.
-9. Para IPA fora da loja, use distribuição para dispositivos registrados
-   (Ad Hoc): cadastre os UDIDs na sua conta, gere o profile e faça Product >
-   Archive > Distribute App na modalidade correspondente da versão do Xcode.
-10. O IPA só instala nos dispositivos contemplados pelo perfil. Não existe
-    um IPA universal para qualquer iPhone instalar livremente como um APK.
-11. Se precisar alcançar mais pessoas, avalie TestFlight ou App Store dentro
-    das regras e da assinatura da Apple. Não usar certificado empresarial de
-    terceiros nem orientar jailbreak como método de distribuição.
-
-Conta, certificados, assinatura e eventuais custos são configurados por você.
-Não envie senhas Apple, certificados privados ou provisioning profiles ao chat.
-
-10. DADOS, PRIVACIDADE E OPERAÇÃO — VOCÊ
-
-Antes de abrir o cadastro público:
-- Registrar região do Supabase, provedor e eventual transferência internacional.
-- Definir retenção de logs/backups e testar recuperação sem restaurar contas
-  que já haviam sido excluídas.
-- Atualizar o aviso de privacidade com essas decisões reais.
-- Proteger o painel da hospedagem, Supabase e e-mail com MFA e acesso mínimo.
-- Testar cadastro, confirmação, login, recuperação, fotos, isolamento e exclusão
-  com duas contas descartáveis. Não usar dados financeiros/saúde reais nesses testes.
-- Definir suporte e acompanhamento de falhas de exclusão e incidentes.
-
-O ciclo não é sincronizado entre celular, computador e navegador. Ele usa
-um cofre separado por conta e instalação, com frase própria. Ao desinstalar
-ou limpar dados, você pode perder o histórico local. Exporte apenas quando
-necessário e guarde em local privado. As datas continuam sendo estimativas.
-
-No mobile, exportações passam pela folha de compartilhamento do sistema. Uma
-cópia temporária é criada no cache privado e a aplicação tenta removê-la após
-5 minutos ou no próximo início; cópias salvas em outros apps não são apagadas.
-
-Os builds de produção não entram na demonstração mesmo que exista um marcador
-antigo salvo. Login e dados da conta precisam de conexão. Não há fila de gravação
-offline: o aplicativo informa a falha em vez de fingir que salvou na nuvem.
-
-11. QUANDO ALTERAR OU PUBLICAR UMA NOVA VERSÃO
-
-Faça as mudanças, rode os testes e incremente as versões de web, desktop,
-versionCode/versionName Android e marketing/build iOS. Compile os pacotes
-novamente. Os aplicativos contêm a interface instalada; atualizar somente o
-site não atualiza automaticamente o código do EXE/APK/IPA.
-
-Não distribua versões com URL antiga do Supabase. Trocar domínio público,
-chaves públicas ou endpoints exige reconstruir os aplicativos correspondentes.
-
-FONTES OFICIAIS PARA AS CONFIGURAÇÕES
-
-Supabase produção: https://supabase.com/docs/guides/security/production-checklist
-Supabase pausa/reativação: https://supabase.com/docs/guides/platform/free-project-pausing
-Supabase cotas: https://supabase.com/docs/guides/platform/billing-faq
-Supabase SMTP: https://supabase.com/docs/guides/auth/auth-smtp
-Supabase redirects: https://supabase.com/docs/guides/auth/redirect-urls
-Supabase CLI: https://supabase.com/docs/guides/local-development/cli/getting-started
-Capacitor 8: https://capacitorjs.com/docs/v8/getting-started/environment-setup
+FONTES OFICIAIS
+Templates/OTP: https://supabase.com/docs/guides/auth/auth-email-templates
+verifyOtp: https://supabase.com/docs/reference/javascript/auth-verifyotp
+SMTP: https://supabase.com/docs/guides/auth/auth-smtp
+Edge Functions: https://supabase.com/docs/guides/functions/quickstart
+Segurança API: https://supabase.com/docs/guides/api/securing-your-api
+Pausa gratuita: https://supabase.com/docs/guides/platform/free-project-pausing
 Android assinatura: https://developer.android.com/studio/publish/app-signing
 Android verificação: https://developer.android.com/developer-verification/guides/faq?hl=pt-BR
-Apple Ad Hoc: https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/
-Electron segurança: https://www.electronjs.org/docs/latest/tutorial/security/
-Neon planos: https://neon.com/pricing
-Neon retomada: https://neon.com/docs/introduction/scale-to-zero
-Appwrite pausa: https://appwrite.io/changelog/entry/2026-02-20-1
-
-As fontes descrevem requisitos das plataformas. A configuração do seu projeto
-precisa ser verificada no painel e nos aparelhos reais; não foi presumida pronta.
