@@ -29,7 +29,7 @@ export async function openVault(envelope: VaultEnvelope, passphrase: string, own
 }
 export async function sealVault(data: CycleData, key: CryptoKey, salt: string, owner: string, now = Date.now()): Promise<VaultEnvelope> {
   validateCycle(data);
-  const retained = { ...data, consent_version: POLICY_VERSION, records: data.records.filter(r => new Date(`${r.start_date}T12:00:00Z`).getTime() >= now - VAULT_TTL_MS) };
+  const retained = { ...data, consent_version: data.consent_version || POLICY_VERSION, records: data.records.filter(r => new Date(`${r.start_date}T12:00:00Z`).getTime() >= now - VAULT_TTL_MS) };
   const iv = crypto.getRandomValues(new Uint8Array(12)), bytes = new TextEncoder().encode(JSON.stringify(retained));
   try {
     const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(`rosalie-cycle-v2:${owner}:${now + VAULT_TTL_MS}`) }, key, bytes);

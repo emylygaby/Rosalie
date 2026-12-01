@@ -1,7 +1,7 @@
 import { normalizeData, type AppData } from './domain';
 
 export const AUTH_STORAGE_KEY = 'rosalie.auth.v2';
-export const POLICY_VERSION = '2026-11-16.2';
+export const POLICY_VERSION = '2026-12-01.3';
 export const SIGNED_IMAGE_SECONDS = 60;
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 export function assertNoPrivateFrontendEnv(env: Record<string, string>) {
@@ -50,10 +50,12 @@ export function clearOwnerLocalData(owner: string) {
   if (owner === 'demo') { localStorage.removeItem('rosalie.demo.v1'); localStorage.removeItem('rosalie.demo.updated'); sessionStorage.removeItem('rosalie.demo.session'); }
   localStorage.removeItem('rosalie.has_accessed');
 }
-export function downloadJson(filename: string, data: unknown) {
+export async function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  downloadFile(filename, blob);
+  await downloadFile(filename, blob);
 }
-export function downloadFile(filename: string, blob: Blob) {
+export async function downloadFile(filename: string, blob: Blob) {
+  const { isNativeMobile, shareNativeFile } = await import('./native');
+  if (isNativeMobile()) { await shareNativeFile(filename, blob); return; }
   const url = URL.createObjectURL(blob), anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.rel = 'noopener'; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

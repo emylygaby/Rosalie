@@ -1,4 +1,5 @@
-﻿import { useState, type FormEvent } from 'react';
+﻿import { authRedirect, demoEnabled } from './runtime';
+import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import { greeting } from './domain';
@@ -18,8 +19,8 @@ export function Login() {
     const form = new FormData(e.currentTarget), email = String(form.get('email')), password = String(form.get('password'));
     try {
       if (mode === 'login') await authenticate(async () => { const { data, error } = await supabase!.auth.signInWithPassword({ email, password }); if (error) throw new Error('E-mail ou senha incorretos. Confira seus dados e tente novamente.'); return data.session; });
-      if (mode === 'signup') await authenticate(async () => { const { data, error } = await supabase!.auth.signUp({ email, password, options: { data: { display_name: String(form.get('display_name')).trim() } } }); if (error) throw new Error('Não foi possível criar a conta. Verifique os dados ou tente entrar.'); if (!data.session) setMessage('Confira seu e-mail para confirmar o cadastro e depois entre.'); return data.session; });
-      if (mode === 'recover') { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/redefinir-senha` }); if (error) throw new Error('Não foi possível enviar o link. Tente novamente.'); setMessage('Se houver uma conta para este e-mail, você receberá um link de recuperação.'); }
+      if (mode === 'signup') await authenticate(async () => { const { data, error } = await supabase!.auth.signUp({ email, password, options: { emailRedirectTo: authRedirect('/login'), data: { display_name: String(form.get('display_name')).trim() } } }); if (error) throw new Error('Não foi possível criar a conta. Verifique os dados ou tente entrar.'); if (!data.session) setMessage('Confira seu e-mail para confirmar o cadastro e depois entre.'); return data.session; });
+      if (mode === 'recover') { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: authRedirect('/redefinir-senha') }); if (error) throw new Error('Não foi possível enviar o link. Tente novamente.'); setMessage('Se houver uma conta para este e-mail, você receberá um link de recuperação.'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível entrar.'); }
     finally { setBusy(false); }
   }
@@ -52,7 +53,7 @@ export function Login() {
       {mode === 'signup' && <p className="signup-privacy">No cadastro, pedimos apenas e-mail, nome ou apelido e a senha de acesso. Não solicitamos CPF, idade ou gênero. A foto e o acompanhamento do ciclo são opcionais. Ao criar a conta, solicitamos os dados necessários ao serviço descrito no aviso. Use uma senha única de pelo menos 15 caracteres.</p>}
       <p className="auth-privacy-link"><Link to="/privacidade">Aviso de privacidade e seus direitos</Link></p><p className="auth-privacy"><img src="/figma/security.svg" width="17" height="17" alt=""/>Seus dados e seus planos merecem cuidado.</p>
       <p className="auth-signature">✦ &nbsp;feito para organizar o que importa&nbsp; ✦</p>
-      <section className="demo-access" aria-label="Explorar sem conta"><Button secondary className="full-width" onClick={enterDemo}><Sparkles size={16}/>Conhecer a demonstração</Button><p>Dados fictícios, salvos apenas neste navegador.<br/>A demonstração dispensa conta e não protege dados pessoais.</p></section>
+      {demoEnabled && <section className="demo-access" aria-label="Explorar sem conta"><Button secondary className="full-width" onClick={enterDemo}><Sparkles size={16}/>Conhecer a demonstração</Button><p>Dados fictícios, salvos apenas neste navegador.<br/>A demonstração dispensa conta e não protege dados pessoais.</p></section>}
     </div>
   </main>;
 }

@@ -13,5 +13,8 @@ import './styles.css';
 import './privacy.css';
 import './figma-theme.css';
 import './improvements.css';
+import { initializeNative } from './native';
+
+void initializeNative().catch(() => { /* O aplicativo continua sem integração de compartilhamento. */ });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><StoreProvider><App/></StoreProvider></BrowserRouter></React.StrictMode>);

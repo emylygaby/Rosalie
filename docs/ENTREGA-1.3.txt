@@ -1,0 +1,84 @@
+ROSALIE 1.3.0 — ALTERAÇÕES E VALIDAÇÃO
+Data: 01/12/2026
+
+O QUE FOI PREPARADO
+
+1. Windows: aplicativo Electron com instalador por usuário e EXE portátil.
+   A interface é incluída no pacote e as conexões da conta usam Supabase.
+   A janela usa sandbox, isolamento de contexto, Node desabilitado e origem
+   interna app://rosalie. Navegações externas são filtradas e permissões
+   desnecessárias são negadas. Os EXEs locais não têm certificado de editor.
+
+2. Android: projeto Capacitor 8 para Android 10+, ícones e APK de testes.
+   Tráfego HTTP, conteúdo misto e backup automático do Android desabilitados.
+   Projeto preparado para sua keystore de distribuição, sem chave privada
+   versionada. O APK fornecido usa assinatura debug, para homologação.
+
+3. iPhone: projeto Capacitor com Swift Package Manager, iOS 15+, ícones e
+   justificativa de acesso à seleção de fotos. ZIP de código para Mac/Xcode.
+   Não foi compilado, assinado nem testado em iPhone. Não foi gerado IPA.
+
+4. Exportações mobile: folha nativa de compartilhamento para JSON e imagens,
+   cache privado temporário, limite de 8 MB e limpeza posterior. Arquivos
+   exportados voluntariamente para outros apps ficam sob controle da pessoa.
+
+5. Autenticação: callbacks de confirmação/recuperação usam a origem HTTPS
+   pública também nos apps instalados. Sem deep link nesta versão: a pessoa
+   confirma no navegador e volta ao aplicativo para entrar com sua senha.
+
+6. Builds de produção: variáveis públicas validadas, demonstração desligada,
+   saídas web e nativa separadas, CSP e demais cabeçalhos gerados no build.
+   A configuração pública usa deployment/app-config.json e um modelo de
+   .env.production. Credenciais administrativas continuam fora do frontend.
+
+7. Sessão e dados sensíveis: retorno do mobile verifica tempo de inatividade;
+   segundo plano bloqueia o cofre. Falhas conhecidas de conexão não são
+   apresentadas como gravações na nuvem concluídas. O ciclo continua local,
+   separado por conta e instalação, criptografado com a frase da usuária.
+   Salvar o cofre preserva a versão de consentimento originalmente aceita.
+
+8. Aviso de privacidade: descreve apps instalados, armazenamento local e
+   compartilhamento temporário. Versão do aviso: 2026-12-01.3. Configuração
+   operacional real ainda precisa ser homologada; não há declaração de
+   conformidade jurídica integral baseada apenas nesta implementação.
+
+9. Ferramentas: scripts para build, ícones, APK, pacote iOS, hashes, verificação
+   de backend somente de leitura e conferência do EXE empacotado. SDK/JDK de
+   build isolados no cache local. Repositório ignora caches, pacotes, .env e
+   chaves de assinatura. Dependências e lockfiles atualizados.
+
+10. Documentação: README mantém instruções locais básicas; PRODUCAO.txt detalha
+    Supabase, reativação gratuita, SMTP, redirects, exclusão de conta, Windows,
+    Android, iPhone, assinatura, distribuição, atualização e tarefas da dona.
+
+VERIFICAÇÕES CONCLUÍDAS
+
+- 48 testes unitários/integração passaram (incluem SQL e segurança existentes).
+- 18 testes de navegador passaram: desktop, viewport mobile e nuvem simulada.
+- TypeScript da interface e da função Edge: sem erros.
+- Builds web/nativo, compilação Gradle do APK e empacotamento NSIS/portátil.
+- Preview de produção: demo ausente, rotas públicas e cabeçalhos conferidos.
+- EXE empacotado abriu a tela de login; Node ausente no renderer, WebCrypto
+  disponível e contexto seguro. Resultado em releases/validation-desktop-packaged.json.
+- Auditorias npm da raiz e do desktop sem vulnerabilidades conhecidas na
+  verificação desta entrega. Isso não substitui revisão nem atualizações.
+- SHA-256 dos quatro arquivos em releases/SHA256SUMS.txt.
+
+PENDÊNCIAS PARA PRODUÇÃO
+
+- Supabase não respondeu ao DNS; responsável confirmou projeto pausado com
+  Resume project. Aguardar reativação, conferir URL/chave pública e repetir
+  check:backend. Não foram feitos login, isolamento ou exclusão no backend real.
+- As três migrações foram informadas como aplicadas pela responsável, mas o
+  estado remoto ainda não pôde ser verificado.
+- Configurar e homologar SMTP, confirmação de e-mail, redirects e APP_ORIGINS;
+  implantar/testar delete-account com conta descartável.
+- Hospedagem gerenciada tem identidade e endereço reservados. O build ainda
+  não foi publicado. A reserva não equivale a um serviço acessível.
+- Assinatura pública Windows, keystore Android, instalação/testes reais em
+  Android e compilação/assinatura/testes iPhone dependem das etapas do guia.
+- Definir região, provedores, retenção de backups/logs e operação de suporte.
+
+Os pacotes atuais são de homologação e contêm a configuração de backend do
+momento da compilação. Mudanças nessa configuração exigem reconstruí-los.
+Não há atualização automática dos aplicativos instalados nesta versão.

@@ -1,0 +1,57 @@
+{
+  "name": "rosalie-desktop",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Rosalie · Planner & Finanças para Windows",
+  "author": "Emyly Gabryelle",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --config electron-builder.cjs --win nsis portable --x64"
+  },
+  "build": {
+    "appId": "br.com.emylygaby.rosalie",
+    "productName": "Rosalie",
+    "directories": {
+      "output": "../releases/windows"
+    },
+    "files": [
+      "main.cjs",
+      "navigation.cjs",
+      "package.json",
+      {
+        "from": "../dist-native",
+        "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "../public/icons/icon-512.png",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Rosalie-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": true
+    },
+    "portable": {
+      "artifactName": "Rosalie-${version}-${arch}-portatil.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch@9.0.9": "^11.0.1",
+    "minimatch@10.2.6": "^11.0.1"
+  }
+}

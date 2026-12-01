@@ -2,7 +2,7 @@
 
 Rosalie é um projeto acadêmico de aplicação web para organizar a rotina e planejar as finanças pessoais em um só lugar. A interface é em português e se adapta ao computador e ao celular.
 
-O projeto está em desenvolvimento e, por enquanto, é destinado à execução local para estudo e demonstração.
+O projeto possui execução local e preparação de versões web, Windows, Android e iPhone. A liberação em produção depende da configuração e validação dos serviços.
 
 ## Funcionalidades
 
@@ -52,3 +52,9 @@ npm run preview  # Abre a versão gerada pelo build
 ```
 
 Para executar os testes de navegação, tenha o Google Chrome instalado e rode `npm run test:e2e`. A configuração atual desses testes usa comandos do Windows.
+
+## Aplicativos e produção
+
+Os projetos nativos ficam em `desktop/`, `android/` e `ios/`. Os instaladores gerados ficam em `releases/`, fora do Git.
+
+O passo a passo de hospedagem, Supabase, e-mail, geração dos instaladores e assinatura está em [docs/PRODUCAO.txt](docs/PRODUCAO.txt). Para iPhone, a geração do aplicativo assinado exige Xcode em um Mac e configuração da conta Apple.

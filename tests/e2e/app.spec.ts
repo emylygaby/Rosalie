@@ -11,6 +11,7 @@ test('rotas protegidas, nove telas, layout e capturas em 390/1440px', async ({ p
   for (const [name, size] of [['rose', 58], ['mail', 19], ['lock', 19], ['security', 17]] as const) {
     const asset = page.locator(`img[src="/figma/${name}.svg"]`);
     await expect(asset).toBeVisible();
+    await expect.poll(() => asset.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     expect(await asset.evaluate((img: HTMLImageElement) => ({ loaded: img.complete && img.naturalWidth > 0, width: img.getBoundingClientRect().width, height: img.getBoundingClientRect().height }))).toEqual({ loaded: true, width: size, height: size });
   }
   await screenshot(page, 'login', testInfo.project.name);

@@ -58,7 +58,7 @@ export function useCycleStorage(owner: string) {
     } finally { writing.current = false; }
   }
   function clear() { generation.current++; localStorage.removeItem(keyName); localStorage.removeItem(legacyName); context.current = null; setData(null); setMode('empty'); setError(''); }
-  function exportEncrypted() { const raw = localStorage.getItem(keyName); if (raw) downloadJson('rosalie-cofre-ciclo.json', parseEnvelope(raw)); }
+  async function exportEncrypted() { try { const raw = localStorage.getItem(keyName); if (raw) await downloadJson('rosalie-cofre-ciclo.json', parseEnvelope(raw)); } catch { setError('Não foi possível exportar o cofre. Tente novamente.'); } }
   return { data, mode, error, save, clear, lock, unlock, exportEncrypted };
 }
 export type CycleController = ReturnType<typeof useCycleStorage>;
